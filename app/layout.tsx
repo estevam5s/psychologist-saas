@@ -3,6 +3,7 @@ import type { Metadata } from 'next';
 import { Inter, Plus_Jakarta_Sans } from 'next/font/google';
 import { ThemeProvider } from '@/components/theme-provider';
 
+import ChatwootLoader from "./ChatwootLoader";
 const inter = Inter({
   subsets: ['latin'],
   variable: '--font-inter',
@@ -55,6 +56,7 @@ export default function RootLayout({
     <html lang="pt-BR" className={`${inter.variable} ${jakarta.variable}`} suppressHydrationWarning>
       <body className="font-sans antialiased">
         <ThemeProvider>{children}</ThemeProvider>
+              <ChatwootLoader />
       </body>
     </html>
   );

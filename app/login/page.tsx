@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, type FormEvent } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { animate, stagger } from '@/lib/anime-compat';
+import { loadTurnstile, ensureHuman, TURNSTILE_SITE_KEY } from "@/lib/turnstile-client";
 import {
   BrainCircuit,
   Mail,
@@ -30,6 +31,8 @@ export default function LoginPage() {
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
 
+
+  useEffect(() => { loadTurnstile(); }, []);
   useEffect(() => {
     const root = rootRef.current;
     if (!root) return;
@@ -47,7 +50,10 @@ export default function LoginPage() {
     });
   }, []);
 
-  const handleSubmit = (e: FormEvent) => {
+  const handleSubmit = async (e: FormEvent) => {
+    if (typeof (e as any)?.preventDefault === "function") (e as any).preventDefault();
+    const __h = await ensureHuman(); if (!__h.ok) { try { (setError as any)(__h.reason || "Verificação anti-robô falhou."); } catch {} return; }
+
     e.preventDefault();
     setError('');
     setLoading(true);
@@ -206,6 +212,9 @@ export default function LoginPage() {
                 </div>
               )}
 
+              {TURNSTILE_SITE_KEY && (
+                <div className="cf-turnstile" data-sitekey={TURNSTILE_SITE_KEY} data-theme="auto" data-language="pt-br" data-size="flexible" />
+              )}
               <button
                 type="submit"
                 disabled={loading}
